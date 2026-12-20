@@ -7,8 +7,8 @@ ELO ranks, registration, season rules and game scoring for the Ranked Bedwars se
 1. Install Node.js 20.11 or newer.
 2. `.env` is already filled in. `REGISTERED_ROLE_ID` is the role given on registration.
 3. In the Developer Portal, enable **Server Members Intent** under Bot.
-4. Invite the bot with `bot` and `applications.commands`, and the permissions View Channels, Send Messages, Embed Links, Manage Roles and Manage Nicknames.
-5. In Server Settings > Roles, drag the bot's role **above** the Registered role and all 21 rank roles. Without this it cannot hand out roles.
+4. Invite the bot with `bot` and `applications.commands`, and the permissions View Channels, Send Messages, Embed Links, Manage Roles, Manage Nicknames, Connect and Move Members (the last two are for the AFK system below).
+5. In Server Settings > Roles, drag the bot's role **above** the Registered role, the AFK role and all 21 rank roles. Without this it cannot hand out roles.
 6. Run:
 
 ```bash
@@ -51,6 +51,17 @@ Admins (Administrator): `/unregister player reason` (both required) removes a pl
 - The banner is `assets/get_roles.png` (1200x480, with the link text reading discord.gg/rankedbedwars). Replace the file to change it.
 - The bot needs View Channel, Send Messages, Embed Links, Attach Files, Add Reactions, Read Message History, Use External Emojis and Manage Roles (its role above the five roles). Manage Messages lets it remove stray emojis.
 - Panels keep working after restarts because they are saved in `database.json`.
+
+## AFK system
+
+Anyone sitting in the **Waiting room** voice channel with no activity for 5 minutes gets the **AFK** role first and is then moved to the **AFK** voice channel. The moment they leave the AFK channel (disconnect, or move anywhere) the role is removed.
+
+- Counts as activity: muting or unmuting the mic, deafening or undeafening, turning the camera on or off, starting or stopping a stream, chatting, typing, reacting and using a slash command. Anyone currently streaming or on camera is never idle. Joining or returning to the Waiting room starts a fresh 5 minutes.
+- Only members with the AFK role can join the AFK channel. At start the bot sets the channel permissions itself (@everyone cannot Connect; the AFK role and the bot can). Anyone who still gets in without the role (an admin, a manual move) is disconnected.
+- The bot does not join voice channels. It works from Discord's voice state events (mute, deafen, camera, stream) and message activity only.
+- Safety net: every 15 seconds the bot also removes the AFK role from anyone who is not in the AFK channel, which covers restarts and missed events.
+- Bot permissions: Manage Roles with the bot role above the AFK role, and Move Members. Manage Channels (or Manage Roles) lets it set the AFK channel permissions automatically; without it, set them by hand. Server Members Intent must stay enabled.
+- The IDs live in `src/config.js` and can be overridden in `.env`: `AFK_ROLE_ID`, `AFK_CHANNEL_ID`, `WAITING_ROOM_ID`, `AFK_TIMEOUT_MINUTES` (default 5). The logic is in `src/afk.js`.
 
 ## Data and Railway volume
 

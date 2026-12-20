@@ -9,6 +9,7 @@ const { syncEmojis } = require('./emojis');
 const { deployCommands } = require('./deploy');
 const { EPHEMERAL } = require('./util');
 const { handleReaction } = require('./reactionRoles');
+const afk = require('./afk');
 
 if (!token || !clientId || !guildId) {
   console.error('DISCORD_TOKEN, CLIENT_ID and GUILD_ID must be set in .env');
@@ -16,7 +17,15 @@ if (!token || !clientId || !guildId) {
 }
 
 const client = new Client({
-  intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMembers, GatewayIntentBits.GuildMessageReactions],
+  intents: [
+    GatewayIntentBits.Guilds,
+    GatewayIntentBits.GuildMembers,
+    GatewayIntentBits.GuildMessageReactions,
+    // AFK system: voice states, and message/typing events as activity signals (no message content is read).
+    GatewayIntentBits.GuildVoiceStates,
+    GatewayIntentBits.GuildMessages,
+    GatewayIntentBits.GuildMessageTyping
+  ],
   // Partials let reactions on panels posted before a restart still be received.
   partials: [Partials.Message, Partials.Channel, Partials.Reaction]
 });
@@ -60,6 +69,8 @@ client.on(Events.InteractionCreate, async (interaction) => {
 
 client.on(Events.MessageReactionAdd, (reaction, user) => handleReaction(reaction, user, true).catch((error) => console.warn('Reaction add failed:', error.message)));
 client.on(Events.MessageReactionRemove, (reaction, user) => handleReaction(reaction, user, false).catch((error) => console.warn('Reaction remove failed:', error.message)));
+
+afk.init(client);
 
 client.on(Events.Error, (error) => console.error('Client error:', error.message));
 process.on('unhandledRejection', (error) => console.error('Unhandled rejection:', error));
