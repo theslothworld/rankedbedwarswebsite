@@ -1,0 +1,28 @@
+# Secrets
+.env
+.env.*
+
+# Dependencies
+node_modules/
+
+# Private database
+data/database.json
+data/*.tmp
+data/*.bak
+
+# Logs
+*.log
+npm-debug.log*
+
+# Build
+dist/
+build/
+coverage/
+
+# Operating system
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDE
+.idea/
