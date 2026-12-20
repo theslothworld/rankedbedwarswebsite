@@ -41,6 +41,7 @@ const db = {
   submissions: saved.submissions || {},
   games: saved.games || [],
   rules: saved.rules || structuredClone(DEFAULT_RULES),
+  reactionPanels: saved.reactionPanels || {},
   nextSubmissionId: saved.nextSubmissionId || 1,
   nextGameId: saved.nextGameId || 1
 };
@@ -130,6 +131,15 @@ function renamePlayer(player, minecraftName) {
   save();
 }
 
+function removePlayer(userId) {
+  const player = db.players[userId];
+  if (!player) return null;
+  nameIndex.delete(player.minecraftName.toLowerCase());
+  delete db.players[userId];
+  save();
+  return player;
+}
+
 function logElo(player, before, actorId, reason) {
   player.eloChanges ??= [];
   player.eloChanges.unshift({ before, after: player.elo, actorId, reason, timestamp: new Date().toISOString() });
@@ -140,4 +150,4 @@ process.on('exit', () => {
   if (timer) writeNow();
 });
 
-module.exports = { db, backup, DEFAULT_RULES, save, flush: writeNow, getMeta, setMeta, getPlayer, findByName, createPlayer, renamePlayer, logElo };
+module.exports = { db, backup, DEFAULT_RULES, save, flush: writeNow, getMeta, setMeta, getPlayer, findByName, createPlayer, renamePlayer, removePlayer, logElo };

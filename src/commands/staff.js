@@ -1,10 +1,11 @@
 const { SlashCommandBuilder, PermissionFlagsBits } = require('discord.js');
 const store = require('../store');
 const embeds = require('../embeds');
-const { getRank } = require('../ranks');
+const { getRank, RANK_ROLE_IDS, formatNick } = require('../ranks');
+const { registeredRoleId } = require('../config');
 const { e } = require('../emojis');
 const { syncMember } = require('../members');
-const { isStaff, respond, fail, defer, memberOf, nameOf } = require('../util');
+const { isStaff, isAdmin, respond, fail, defer, memberOf, nameOf } = require('../util');
 
 const { db } = store;
 const staffOnly = (builder) => builder.setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild);
@@ -194,4 +195,44 @@ const submissionsCommand = {
   }
 };
 
-module.exports = [eloCommand, rulesAdminCommand, submissionsCommand];
+const unregisterCommand = {
+  data: new SlashCommandBuilder()
+    .setName('unregister')
+    .setDescription('Unregister a player.')
+    .setDefaultMemberPermissions(PermissionFlagsBits.Administrator)
+    .addUserOption((o) => o.setName('player').setDescription('Player to remove.').setRequired(true))
+    .addStringOption((o) => o.setName('reason').setDescription('Reason for unregistering.').setRequired(true).setMinLength(1).setMaxLength(100)),
+  async execute(i) {
+    if (!isAdmin(i)) return fail(i, 'You do not have permission to unregister players.');
+    const user = i.options.getUser('player', true);
+    const reasonText = i.options.getString('reason', true).trim();
+
+    const player = store.getPlayer(user.id);
+    if (!player) return fail(i, `**${user.username}** is not registered.`);
+
+    await defer(i, true);
+    store.removePlayer(player.userId);
+
+    // Take the bot-managed roles and nickname back, if the member is still in the server.
+    const warnings = [];
+    const member = await memberOf(i, player.userId);
+    if (member) {
+      const reason = `Unregistered by ${i.user.tag}: ${reasonText}`.slice(0, 512);
+      const held = [...RANK_ROLE_IDS, registeredRoleId].filter((id) => member.roles.cache.has(id));
+      if (held.length) {
+        await member.roles.remove(held, reason).catch(() => warnings.push('I could not remove their roles. Move the bot role above the rank roles and the Registered role.'));
+      }
+      const managed = member.nickname && (member.nickname === formatNick(player) || member.nickname === player.minecraftName || /^\[\d+\] /.test(member.nickname));
+      if (managed && member.id !== i.guild.ownerId) {
+        await member.setNickname(null, reason).catch(() => warnings.push('I could not reset their nickname.'));
+      }
+    }
+
+    const lines = [`<@${player.userId}> (**${player.minecraftName}**) has been unregistered.`];
+    lines.push(`**Reason:** ${reasonText}`);
+    if (warnings.length) lines.push('', ...new Set(warnings));
+    return respond(i, embeds.success(lines.join('\n')));
+  }
+};
+
+module.exports = [eloCommand, rulesAdminCommand, submissionsCommand, unregisterCommand];

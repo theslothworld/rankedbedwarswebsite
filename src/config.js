@@ -21,6 +21,7 @@ module.exports = {
     data: dataDir,
     backups: path.join(dataDir, 'backups'),
     emojis: path.join(ROOT, 'assets', 'emojis'),
-    logo: path.join(ROOT, 'assets', 'logo.png')
+    logo: path.join(ROOT, 'assets', 'logo.png'),
+    reactionImage: path.join(ROOT, 'assets', 'get_roles.png')
   }
 };

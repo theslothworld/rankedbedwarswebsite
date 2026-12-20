@@ -30,13 +30,27 @@ On start the bot sets its avatar from `assets/logo.png`, uploads its custom emoj
 
 ## Custom emojis
 
-Every PNG in `assets/emojis` is uploaded as a bot emoji, so they work in any channel without being added to the server. Rank icons are named `rank_<rank>.png`. To change one, replace the PNG with the same file name and restart. If an emoji shows as plain text, give the bot (or @everyone) **Use External Emojis** in that channel.
+Every PNG in `assets/emojis` is uploaded as a bot emoji, so they work in any channel without being added to the server. Rank icons are named `rank_<rank>.png`. The item, block and box icons are built from the Minecraft textures (nearest-neighbour upscaled, blocks drawn as inventory cubes). To change one, replace the PNG with the same file name and restart; changed files are deleted and re-uploaded automatically. If an emoji shows as plain text, give the bot (or @everyone) **Use External Emojis** in that channel.
 
 ## Commands
 
 Players: `/register` `/nick` `/removenick` `/toggleprefix` `/update` `/submit` `/info` `/leaderboard` `/games` `/game` `/history` `/queuestats` `/ranks` `/rules` `/guide`
 
 Staff (Manage Server): `/submissions list|approve|reject` `/elo set|add|remove` `/rulesadmin add|remove|reset`
+
+Admins (Administrator): `/reaction-role [channel]` posts the get-roles panel (see below).
+
+Admins (Administrator): `/unregister player reason` (both required) removes a player's registration, their Registered and rank roles, and the bot-set nickname. Anyone without the Administrator permission gets "You do not have permission to unregister players."
+
+## Reaction roles
+
+`/reaction-role` (Administrator only, hidden from everyone else) posts the **Select what you want to get pinged for here!** panel with the Updates, Events, Polls, Media and Giveaways reactions. Adding a reaction gives the role, removing it takes the role away. Any other emoji put on the panel is removed.
+
+- Roles are found by name (Updates, Events, Polls, Media, Giveaways). To pin them to exact role IDs, fill in `roleId` for each entry in `src/reactionRoles.js`.
+- The emoji and channel IDs are in the same file. The emojis must belong to the server the bot is in.
+- The banner is `assets/get_roles.png` (1200x480, with the link text reading discord.gg/rankedbedwars). Replace the file to change it.
+- The bot needs View Channel, Send Messages, Embed Links, Attach Files, Add Reactions, Read Message History, Use External Emojis and Manage Roles (its role above the five roles). Manage Messages lets it remove stray emojis.
+- Panels keep working after restarts because they are saved in `database.json`.
 
 ## Data and Railway volume
 

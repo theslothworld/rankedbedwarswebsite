@@ -36,7 +36,7 @@ async function syncEmojis(client) {
     const hash = sha1(buffer);
     let emoji = byName.get(name);
 
-    if (emoji && hashes[name] && hashes[name] !== hash) {
+    if (emoji && hashes[name] !== hash) {
       await emoji.delete().catch(() => {});
       emoji = null;
     }

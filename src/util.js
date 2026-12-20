@@ -7,6 +7,7 @@ const NO_PING = { parse: [] };
 
 const validName = (name) => /^[A-Za-z0-9_]{1,16}$/.test(name);
 const isStaff = (i) => Boolean(i.memberPermissions?.has(PermissionFlagsBits.ManageGuild));
+const isAdmin = (i) => Boolean(i.memberPermissions?.has(PermissionFlagsBits.Administrator));
 
 // Sends an embed, replying or editing depending on whether the interaction was deferred.
 function respond(i, embed, { ephemeral = false } = {}) {
@@ -33,4 +34,4 @@ function requirePlayer(i) {
 
 const nameOf = (userId) => store.getPlayer(userId)?.minecraftName || `<@${userId}>`;
 
-module.exports = { EPHEMERAL, NO_PING, validName, isStaff, respond, fail, defer, memberOf, requirePlayer, nameOf };
+module.exports = { EPHEMERAL, NO_PING, validName, isStaff, isAdmin, respond, fail, defer, memberOf, requirePlayer, nameOf };

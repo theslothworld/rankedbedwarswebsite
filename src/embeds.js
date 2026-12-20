@@ -83,7 +83,11 @@ function guide() {
     '- `/submissions approve [id] [winner] [loser] [mvp]` – Score a game.',
     '- `/submissions reject [id] [reason]` – Reject a game screenshot.',
     '- `/elo set|add|remove [user] [amount]` – Adjust a player\'s ELO.',
-    '- `/rulesadmin add|remove|reset` – Edit the season rules.'
+    '- `/rulesadmin add|remove|reset` – Edit the season rules.',
+    '',
+    '**Commands related to Admins**',
+    '- `/unregister [player] [reason]` – Unregister a player (Administrator only).',
+    '- `/reaction-role [channel]` – Post the get-roles panel (Administrator only).'
   ].join('\n');
   return embed(text).setTitle('Bot Guide');
 }

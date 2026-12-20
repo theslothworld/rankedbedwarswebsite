@@ -1,6 +1,6 @@
 const fs = require('node:fs');
 const crypto = require('node:crypto');
-const { Client, GatewayIntentBits, Events } = require('discord.js');
+const { Client, GatewayIntentBits, Partials, Events } = require('discord.js');
 const { token, clientId, guildId, paths } = require('./config');
 const store = require('./store');
 const embeds = require('./embeds');
@@ -8,13 +8,18 @@ const { byName } = require('./commands');
 const { syncEmojis } = require('./emojis');
 const { deployCommands } = require('./deploy');
 const { EPHEMERAL } = require('./util');
+const { handleReaction } = require('./reactionRoles');
 
 if (!token || !clientId || !guildId) {
   console.error('DISCORD_TOKEN, CLIENT_ID and GUILD_ID must be set in .env');
   process.exit(1);
 }
 
-const client = new Client({ intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMembers] });
+const client = new Client({
+  intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMembers, GatewayIntentBits.GuildMessageReactions],
+  // Partials let reactions on panels posted before a restart still be received.
+  partials: [Partials.Message, Partials.Channel, Partials.Reaction]
+});
 
 // Sets the bot avatar to assets/logo.png, but only when the file has changed.
 async function syncAvatar() {
@@ -52,6 +57,9 @@ client.on(Events.InteractionCreate, async (interaction) => {
     send.catch(() => {});
   }
 });
+
+client.on(Events.MessageReactionAdd, (reaction, user) => handleReaction(reaction, user, true).catch((error) => console.warn('Reaction add failed:', error.message)));
+client.on(Events.MessageReactionRemove, (reaction, user) => handleReaction(reaction, user, false).catch((error) => console.warn('Reaction remove failed:', error.message)));
 
 client.on(Events.Error, (error) => console.error('Client error:', error.message));
 process.on('unhandledRejection', (error) => console.error('Unhandled rejection:', error));

@@ -2,7 +2,8 @@ const commands = [
   ...require('./player'),
   ...require('./stats'),
   ...require('./server'),
-  ...require('./staff')
+  ...require('./staff'),
+  ...require('./reactionrole')
 ];
 
 module.exports = {
