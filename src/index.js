@@ -1,71 +1,67 @@
-require('dotenv').config();
-const {
-  Client,
-  GatewayIntentBits,
-  Events,
-  REST,
-  Routes
-} = require('discord.js');
-const commands = require('./commands');
-const { runCommand } = require('./handlers');
+const fs = require('node:fs');
+const crypto = require('node:crypto');
+const { Client, GatewayIntentBits, Events } = require('discord.js');
+const { token, clientId, guildId, paths } = require('./config');
+const store = require('./store');
+const embeds = require('./embeds');
+const { byName } = require('./commands');
+const { syncEmojis } = require('./emojis');
+const { deployCommands } = require('./deploy');
+const { EPHEMERAL } = require('./util');
 
-const { DISCORD_TOKEN, CLIENT_ID, GUILD_ID } = process.env;
-if (!DISCORD_TOKEN || DISCORD_TOKEN === 'PASTE_YOUR_NEW_BOT_TOKEN_HERE') {
-  console.error('Missing bot token. Put a newly generated token in .env as DISCORD_TOKEN.');
-  process.exit(1);
-}
-if (!CLIENT_ID || !GUILD_ID) {
-  console.error('Missing CLIENT_ID or GUILD_ID in .env.');
+if (!token || !clientId || !guildId) {
+  console.error('DISCORD_TOKEN, CLIENT_ID and GUILD_ID must be set in .env');
   process.exit(1);
 }
 
-const client = new Client({
-  intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMembers]
-});
+const client = new Client({ intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMembers] });
 
-client.once(Events.ClientReady, async (readyClient) => {
-  console.log(`Logged in as ${readyClient.user.tag}`);
+// Sets the bot avatar to assets/logo.png, but only when the file has changed.
+async function syncAvatar() {
+  const logo = fs.readFileSync(paths.logo);
+  const hash = crypto.createHash('sha1').update(logo).digest('hex');
+  if (store.getMeta('logoHash') === hash) return;
+  await client.user.setAvatar(logo);
+  store.setMeta('logoHash', hash);
+  console.log('Bot avatar updated.');
+}
 
-  try {
-    const rest = new REST({ version: '10' }).setToken(DISCORD_TOKEN);
-    await rest.put(Routes.applicationGuildCommands(CLIENT_ID, GUILD_ID), { body: commands });
-    console.log(`Registered ${commands.length} slash commands in guild ${GUILD_ID}.`);
-  } catch (error) {
-    console.error('Slash command registration failed:', error);
+client.once(Events.ClientReady, async (ready) => {
+  console.log(`Logged in as ${ready.user.tag}`);
+  const tasks = { avatar: syncAvatar(), emojis: syncEmojis(ready), commands: deployCommands() };
+  for (const [name, task] of Object.entries(tasks)) {
+    await task.catch((error) => console.warn(`Startup step "${name}" failed: ${error.message}`));
   }
-
-  const guild = readyClient.guilds.cache.get(GUILD_ID);
-  if (!guild) {
-    console.warn(`Configured guild ${GUILD_ID} is not available to the bot. Check the invite and GUILD_ID.`);
-  } else {
-    console.log(`Ready in ${guild.name}.`);
-  }
+  if (!ready.guilds.cache.has(guildId)) console.warn(`The bot is not in server ${guildId}. Check the invite and GUILD_ID.`);
 });
 
 client.on(Events.InteractionCreate, async (interaction) => {
   if (!interaction.isChatInputCommand()) return;
-  if (!interaction.inGuild() || interaction.guildId !== GUILD_ID) {
-    return interaction.reply({ content: 'This is a private Ranked Bedwars server bot.', ephemeral: true }).catch(() => {});
+  const command = byName.get(interaction.commandName);
+  if (!command) return;
+  if (interaction.guildId !== guildId) {
+    return interaction.reply({ embeds: [embeds.error('This bot only works in the Ranked Bedwars server.')], flags: EPHEMERAL }).catch(() => {});
   }
 
   try {
-    await runCommand(interaction);
+    await command.execute(interaction);
   } catch (error) {
-    console.error(`Command /${interaction.commandName} failed:`, error);
-    const message = 'The command failed unexpectedly. Check the bot console for details.';
-    if (interaction.deferred || interaction.replied) {
-      await interaction.followUp({ content: message, ephemeral: true }).catch(() => {});
-    } else {
-      await interaction.reply({ content: message, ephemeral: true }).catch(() => {});
-    }
+    console.error(`/${interaction.commandName} failed:`, error);
+    const payload = { embeds: [embeds.error('Something went wrong. Try again in a moment.')], flags: EPHEMERAL };
+    const send = interaction.deferred || interaction.replied ? interaction.followUp(payload) : interaction.reply(payload);
+    send.catch(() => {});
   }
 });
 
-client.on(Events.Error, (error) => console.error('Discord client error:', error));
-process.on('unhandledRejection', (error) => console.error('Unhandled promise rejection:', error));
-process.on('uncaughtException', (error) => {
-  console.error('Uncaught exception:', error);
-  process.exit(1);
-});
+client.on(Events.Error, (error) => console.error('Client error:', error.message));
+process.on('unhandledRejection', (error) => console.error('Unhandled rejection:', error));
 
-client.login(DISCORD_TOKEN);
+function shutdown() {
+  store.flush();
+  client.destroy();
+  process.exit(0);
+}
+process.on('SIGINT', shutdown);
+process.on('SIGTERM', shutdown);
+
+client.login(token);
