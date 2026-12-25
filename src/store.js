@@ -40,6 +40,8 @@ const db = {
   players: saved.players || {},
   submissions: saved.submissions || {},
   games: saved.games || [],
+  matches: saved.matches || {},
+  proofHashes: saved.proofHashes || [],
   rules: saved.rules || structuredClone(DEFAULT_RULES),
   reactionPanels: saved.reactionPanels || {},
   nextSubmissionId: saved.nextSubmissionId || 1,

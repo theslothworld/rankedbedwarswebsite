@@ -2,6 +2,7 @@ const { SlashCommandBuilder } = require('discord.js');
 const store = require('../store');
 const embeds = require('../embeds');
 const { syncMember } = require('../members');
+const { match } = require('../config');
 const { EPHEMERAL, NO_PING, validName, respond, fail, defer, memberOf, requirePlayer } = require('../util');
 
 const usernameOption = (o, text) => o.setName('username').setDescription(text).setRequired(true).setMinLength(1).setMaxLength(16);
@@ -19,20 +20,19 @@ module.exports = [
       .setDescription('Link your Minecraft account and join Ranked Bedwars.')
       .addStringOption((o) => usernameOption(o, 'Your Minecraft username.')),
     async execute(i) {
+      const no = (text) => fail(i, `Couldn't register: ${text}`);
+      if (i.channelId !== match.registerChannelId) return no(`use \`/register\` in <#${match.registerChannelId}>.`);
       const name = i.options.getString('username', true).trim();
-      if (!validName(name)) return fail(i, INVALID);
+      if (!validName(name)) return no('use 1-16 characters: letters, numbers and underscores.');
       const existing = store.getPlayer(i.user.id);
-      if (existing) return fail(i, `You are already registered as **${existing.minecraftName}**. Use \`/nick\` to change it.`);
-      if (store.findByName(name)) return fail(i, `**${name}** is already linked to another account.`);
+      if (existing) return no(`you are already registered as **${existing.minecraftName}**. Use \`/nick\` to change it.`);
+      if (store.findByName(name)) return no(`**${name}** is already linked to another account.`);
 
       const player = store.createPlayer(i.user.id, name);
       await defer(i);
       const member = await memberOf(i);
-      const result = member ? await syncMember(member, player) : { rank: embeds.rankOf(player), nick: null, warnings: [] };
-      await i.editReply({
-        embeds: [embeds.registered({ user: i.user, player, result, logo: i.client.user.displayAvatarURL({ size: 128 }) })],
-        allowedMentions: NO_PING
-      });
+      const result = member ? await syncMember(member, player) : null;
+      await i.editReply({ embeds: [embeds.registered(player)], allowedMentions: NO_PING });
       await warn(i, result);
     }
   },

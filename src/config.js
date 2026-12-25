@@ -24,6 +24,22 @@ module.exports = {
     waitingRoomId: process.env.WAITING_ROOM_ID || '1583542773070565608',
     timeoutMs: (Number(process.env.AFK_TIMEOUT_MINUTES) || 5) * 60 * 1000
   },
+  // Queues, team channels and game threads (src/match.js).
+  match: {
+    registerChannelId: '1583895934092443729',
+    gamesChannelId: '1583542401983578232',
+    teamCategoryId: '1583543208141656297',
+    lobbyChannelId: process.env.WAITING_ROOM_ID || '1583542773070565608', // where players go after a game
+    teamSize: 4,
+    closeDelayMs: 4000,
+    queues: [
+      { key: 'low', name: '0-600', channelId: '1583542838564626624', maxElo: 599 },
+      { key: 'high', name: '600+', channelId: '1583542925554491432', minElo: 600 },
+      { key: 'pups', name: 'PUPS', channelId: '1583542994202525702', roleId: '1584122434565570631' },
+      { key: 'pugs', name: 'PUGS', channelId: '1583543083004596377', roleId: '1584122458082906204' },
+      { key: 'premium', name: 'Premium', channelId: '1583543145029959853', roleId: '1584123195659919471' }
+    ]
+  },
   paths: {
     data: dataDir,
     backups: path.join(dataDir, 'backups'),

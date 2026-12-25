@@ -1,5 +1,5 @@
 const { EmbedBuilder } = require('discord.js');
-const { colors, registeredRoleId } = require('./config');
+const { colors } = require('./config');
 const { RANKS, getRank, nextRank } = require('./ranks');
 const rankOf = (player) => getRank(player.elo);
 const { e } = require('./emojis');
@@ -66,7 +66,10 @@ function guide() {
     '- `/update` – Sync your roles with your stats if you\'ve left the server and rejoined.',
     '',
     '**Commands related to Matches**',
-    '- `/submit [attach image]` – Send the screenshot of the win message to score your game.',
+    '- Join a queue voice channel. At 8 players, teams and a private game thread are created.',
+    '- `/upload [screenshot] [winner] [mvp]` – Report your game, inside its thread.',
+    '- `/stats-upload` – Save your Bed Wars stats. Attach screenshots, or run it empty and paste them.',
+    '- `/bedwars [user]` – Show Bed Wars stats by mode.',
     '',
     '**Commands related to Player Stats**',
     '- `/info [user]` – Bring up a player\'s info card.',
@@ -79,9 +82,8 @@ function guide() {
     '- `/rules` – Bring up the season rules.',
     '',
     '**Commands related to Staff**',
-    '- `/submissions list` – List pending game screenshots.',
-    '- `/submissions approve [id] [winner] [loser] [mvp]` – Score a game.',
-    '- `/submissions reject [id] [reason]` – Reject a game screenshot.',
+    '- `/cancelgame [game]` – Cancel a running game.',
+    '- `/voidgame [game]` – Undo a wrongly reported result.',
     '- `/elo set|add|remove [user] [amount]` – Adjust a player\'s ELO.',
     '- `/rulesadmin add|remove|reset` – Edit the season rules.',
     '',
@@ -94,20 +96,8 @@ function guide() {
 
 /* ---------- registration ---------- */
 
-function registered({ user, player, result, logo }) {
-  const fields = [
-    { name: 'Rank', value: rankLine(result.rank), inline: true },
-    { name: 'ELO', value: `\`${player.elo}\``, inline: true }
-  ];
-  if (result.nick) fields.push({ name: 'Nickname', value: `\`${result.nick}\``, inline: true });
-  fields.push({ name: 'Roles', value: `<@&${registeredRoleId}> ${rankLine(result.rank)}` });
-
-  return embed(`<@${user.id}> has been registered as **${player.minecraftName}**`)
-    .setAuthor({ name: 'Ranked Bedwars', iconURL: logo })
-    .setTitle('Registration Complete')
-    .setThumbnail(head(player.minecraftName))
-    .addFields(fields);
-}
+// Underscores are escaped so names like Itz_Some_Name are not shown in italics.
+const registered = (player) => success(`You are registered as **${player.minecraftName.replace(/_/g, '\\_')}**`);
 
 /* ---------- player info ---------- */
 
@@ -146,26 +136,35 @@ function leaderboard(category, players) {
 
 /* ---------- games ---------- */
 
-function gameLines(games, userId, nameOf) {
+// Staff-scored 1v1 games from older versions are shown in the same shape as team games.
+const changesOf = (g) => g.changes || {
+  [g.winnerId]: { won: true, before: g.winnerBefore, after: g.winnerAfter },
+  [g.loserId]: { won: false, before: g.loserBefore, after: g.loserAfter }
+};
+const played = (g, userId) => Boolean(changesOf(g)[userId]);
+
+function gameLines(games, userId) {
   return games.map((g) => {
-    const won = g.winnerId === userId;
-    const opponent = nameOf(won ? g.loserId : g.winnerId);
-    const before = won ? g.winnerBefore : g.loserBefore;
-    const after = won ? g.winnerAfter : g.loserAfter;
-    return `${e(won ? 'ok_box' : 'no_box')} **#${g.id}** vs ${opponent} · \`${before} → ${after}\` (${signed(after - before)})`;
+    const c = changesOf(g)[userId];
+    return `${e(c.won ? 'ok_box' : 'no_box')} **#${g.id}** · \`${c.before} → ${c.after}\` (${signed(c.after - c.before)})${g.voided ? ' · voided' : ''}`;
   });
 }
 
 function game(g, nameOf) {
-  const winnerRank = getRank(g.winnerAfter);
-  const loserRank = getRank(g.loserAfter);
+  const lines = (won) => Object.entries(changesOf(g))
+    .filter(([, c]) => c.won === won)
+    .map(([id, c]) => {
+      const before = getRank(c.before);
+      const after = getRank(c.after);
+      const rank = before.key === after.key ? e(`rank_${after.key}`) : `${before.name} → ${after.name}`;
+      return `${e(won ? 'ok_box' : 'no_box')} ${nameOf(id)} · \`${c.before} → ${c.after}\` (${signed(c.after - c.before)}) ${rank}`;
+    });
   return embed([
-    `${e('ok_box')} **Winner:** ${nameOf(g.winnerId)} · \`${g.winnerBefore} → ${g.winnerAfter}\` ${e(`rank_${winnerRank.key}`)}`,
-    `${e('no_box')} **Loser:** ${nameOf(g.loserId)} · \`${g.loserBefore} → ${g.loserAfter}\` ${e(`rank_${loserRank.key}`)}`,
+    '**Winning Team**', ...lines(true), '', '**Losing Team**', ...lines(false), '',
     `**MVP:** ${g.mvpId ? nameOf(g.mvpId) : 'None'}`,
     `**Played:** <t:${unix(g.playedAt)}:R>`,
-    g.proofUrl ? `[Screenshot](${g.proofUrl})` : ''
-  ].filter(Boolean).join('\n')).setTitle(`Game #${g.id}`);
+    g.voided ? '**This game was voided.**' : ''
+  ].filter((line, i, all) => line || all[i - 1]).join('\n')).setTitle(`Game #${g.id}`);
 }
 
 function eloHistory(player) {
@@ -176,5 +175,5 @@ function eloHistory(player) {
 
 module.exports = {
   embed, error, success, head, rankOf, rankLine, rules, ranks, guide, registered, info,
-  leaderboard, gameLines, game, eloHistory, signed, unix
+  leaderboard, gameLines, game, played, eloHistory, signed, unix
 };

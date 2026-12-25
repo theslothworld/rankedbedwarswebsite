@@ -3,7 +3,10 @@ const commands = [
   ...require('./stats'),
   ...require('./server'),
   ...require('./staff'),
-  ...require('./reactionrole')
+  ...require('./match'),
+  ...require('./bedwars'),
+  ...require('./reactionrole'),
+  ...require('./hypixel')
 ];
 
 module.exports = {

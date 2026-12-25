@@ -10,6 +10,7 @@ const { deployCommands } = require('./deploy');
 const { EPHEMERAL } = require('./util');
 const { handleReaction } = require('./reactionRoles');
 const afk = require('./afk');
+const matches = require('./match');
 
 if (!token || !clientId || !guildId) {
   console.error('DISCORD_TOKEN, CLIENT_ID and GUILD_ID must be set in .env');
@@ -21,10 +22,12 @@ const client = new Client({
     GatewayIntentBits.Guilds,
     GatewayIntentBits.GuildMembers,
     GatewayIntentBits.GuildMessageReactions,
-    // AFK system: voice states, and message/typing events as activity signals (no message content is read).
+    // Voice states (AFK system and queues), and message/typing events.
     GatewayIntentBits.GuildVoiceStates,
     GatewayIntentBits.GuildMessages,
-    GatewayIntentBits.GuildMessageTyping
+    GatewayIntentBits.GuildMessageTyping,
+    // Needed to see screenshots posted in game threads. Enable it in the Developer Portal.
+    GatewayIntentBits.MessageContent
   ],
   // Partials let reactions on panels posted before a restart still be received.
   partials: [Partials.Message, Partials.Channel, Partials.Reaction]
@@ -50,6 +53,9 @@ client.once(Events.ClientReady, async (ready) => {
 });
 
 client.on(Events.InteractionCreate, async (interaction) => {
+  if (interaction.isButton() && interaction.guildId === guildId) {
+    return matches.onButton(interaction).catch((error) => console.error('Button failed:', error));
+  }
   if (!interaction.isChatInputCommand()) return;
   const command = byName.get(interaction.commandName);
   if (!command) return;
@@ -61,7 +67,9 @@ client.on(Events.InteractionCreate, async (interaction) => {
     await command.execute(interaction);
   } catch (error) {
     console.error(`/${interaction.commandName} failed:`, error);
-    const payload = { embeds: [embeds.error('Something went wrong. Try again in a moment.')], flags: EPHEMERAL };
+    const payload = { embeds: [embeds.error(interaction.commandName === 'register'
+      ? "Couldn't register right now. Please try again later."
+      : 'Something went wrong. Try again in a moment.')], flags: EPHEMERAL };
     const send = interaction.deferred || interaction.replied ? interaction.followUp(payload) : interaction.reply(payload);
     send.catch(() => {});
   }
@@ -71,6 +79,7 @@ client.on(Events.MessageReactionAdd, (reaction, user) => handleReaction(reaction
 client.on(Events.MessageReactionRemove, (reaction, user) => handleReaction(reaction, user, false).catch((error) => console.warn('Reaction remove failed:', error.message)));
 
 afk.init(client);
+matches.init(client);
 
 client.on(Events.Error, (error) => console.error('Client error:', error.message));
 process.on('unhandledRejection', (error) => console.error('Unhandled rejection:', error));
@@ -83,4 +92,9 @@ function shutdown() {
 process.on('SIGINT', shutdown);
 process.on('SIGTERM', shutdown);
 
-client.login(token);
+client.login(token).catch((error) => {
+  console.error(/disallowed intents/i.test(error.message)
+    ? 'Login failed: enable "Server Members Intent" and "Message Content Intent" in the Developer Portal (Bot page).'
+    : `Login failed: ${error.message}`);
+  process.exit(1);
+});

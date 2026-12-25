@@ -43,9 +43,9 @@ module.exports = [
     execute(i) {
       const target = targetPlayer(i);
       if (!target) return;
-      const mine = db.games.filter((g) => g.winnerId === target.user.id || g.loserId === target.user.id).slice(0, 10);
+      const mine = db.games.filter((g) => embeds.played(g, target.user.id)).slice(0, 10);
       if (!mine.length) return fail(i, `No games found for **${target.player.minecraftName}**.`);
-      return respond(i, embeds.embed(embeds.gameLines(mine, target.user.id, nameOf).join('\n')).setTitle(`${target.player.minecraftName} · Games`));
+      return respond(i, embeds.embed(embeds.gameLines(mine, target.user.id).join('\n')).setTitle(`${target.player.minecraftName} · Games`));
     }
   },
   {
@@ -71,11 +71,11 @@ module.exports = [
   {
     data: new SlashCommandBuilder().setName('queuestats').setDescription('Quickly list the totals of the server.'),
     execute(i) {
-      const pending = Object.values(db.submissions).filter((s) => s.status === 'pending').length;
+      const running = Object.values(db.matches).filter((m) => m.status === 'active').length;
       return respond(i, embeds.embed([
         `**Registered players:** ${Object.keys(db.players).length}`,
         `**Games played:** ${db.games.length}`,
-        `**Pending screenshots:** ${pending}`
+        `**Games running:** ${running}`
       ].join('\n')).setTitle('Queue Stats'));
     }
   }

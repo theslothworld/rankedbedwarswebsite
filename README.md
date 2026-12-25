@@ -6,7 +6,7 @@ ELO ranks, registration, season rules and game scoring for the Ranked Bedwars se
 
 1. Install Node.js 20.11 or newer.
 2. `.env` is already filled in. `REGISTERED_ROLE_ID` is the role given on registration.
-3. In the Developer Portal, enable **Server Members Intent** under Bot.
+3. In the Developer Portal, enable **Server Members Intent** and **Message Content Intent** under Bot.
 4. Invite the bot with `bot` and `applications.commands`, and the permissions View Channels, Send Messages, Embed Links, Manage Roles, Manage Nicknames, Connect and Move Members (the last two are for the AFK system below).
 5. In Server Settings > Roles, drag the bot's role **above** the Registered role, the AFK role and all 21 rank roles. Without this it cannot hand out roles.
 6. Run:
@@ -20,7 +20,7 @@ On start the bot sets its avatar from `assets/logo.png`, uploads its custom emoj
 
 ## Registration
 
-`/register username` posts a public embed (`@user has been registered as IGN`) and then gives the player:
+`/register username` only works in the register channel. It replies with a green "You are registered as IGN" embed and gives the player:
 
 - the **Registered** role
 - the **Coal** role (0 ELO)
@@ -34,9 +34,9 @@ Every PNG in `assets/emojis` is uploaded as a bot emoji, so they work in any cha
 
 ## Commands
 
-Players: `/register` `/nick` `/removenick` `/toggleprefix` `/update` `/submit` `/info` `/leaderboard` `/games` `/game` `/history` `/queuestats` `/ranks` `/rules` `/guide`
+Players: `/register` `/nick` `/removenick` `/toggleprefix` `/update` `/upload` `/stats-upload` `/bedwars` `/info` `/leaderboard` `/games` `/game` `/history` `/queuestats` `/ranks` `/rules` `/guide`
 
-Staff (Manage Server): `/submissions list|approve|reject` `/elo set|add|remove` `/rulesadmin add|remove|reset`
+Staff (Manage Server): `/cancelgame` `/voidgame` `/elo set|add|remove` `/rulesadmin add|remove|reset`
 
 Admins (Administrator): `/reaction-role [channel]` posts the get-roles panel (see below).
 
@@ -79,3 +79,34 @@ The start log shows `Data directory: ...`. It should say `/data` on Railway.
 
 - `assets/logo.png` is the bot avatar and logo.
 - Rank thresholds and ELO values live in `src/ranks.js`.
+
+## Queues and games
+
+IDs are in `match` in `src/config.js`. Queues: 0-600 (0-599 ELO), 600+, and the PUPS, PUGS and Premium role queues.
+
+1. The first 8 eligible players are split at random into two voice channels, `Game N Team 1` and `Game N Team 2`.
+2. A private thread opens in the games channel with the players, teams and season rules.
+3. A player in the game sends the screenshot in the thread (then presses the winning team) or uses `/upload`.
+4. ELO is applied, the result is posted in the games channel, and the thread and voice channels are deleted.
+
+The winner is read from the screenshot when possible; otherwise a player reports it. Check the screenshot if it is disputed and use `/voidgame`. Use `/cancelgame` for a game that never gets a screenshot; its players cannot queue again until it ends.
+
+### Extra bot permissions
+
+Manage Channels, Manage Roles, Move Members, Connect and View Channel (including on the Team Calls category), and in the games channel: Send Messages, Send Messages in Threads, Create Private Threads, Manage Threads, Attach Files, Embed Links. Players need View Channel, Send Messages in Threads and Attach Files in the games channel.
+
+The `/bedwars` card uses `assets/fonts/Minecraft.otf` (OFL, by Idrees Hassan). Result images use the Monocraft font (`assets/fonts`) and player heads from mc-heads.net.
+
+## AI keys (screenshot reading)
+
+Add at least one to `.env` (and to the Railway variables if `.env` is not deployed). They are tried in this order:
+
+- `GEMINI_API_KEY` from aistudio.google.com/apikey
+- `GROQ_API_KEY` from console.groq.com/keys
+- `OPENROUTER_API_KEY` from openrouter.ai/keys
+
+Free tiers have daily limits and model names change. Override the models with `GEMINI_MODELS`, `GROQ_MODELS` or `OPENROUTER_MODELS` (comma separated). Screenshots are sent to the provider, and free tiers may use them for training.
+
+## Live Hypixel stats
+
+`/hypixel-bedwars`, `/hypixel-duels` and `/hypixel-skywars` read the official Hypixel API. Set `HYPIXEL_API_KEY` in `.env` (and in your host's variables). A Development Key expires after about two days; register an app on developer.hypixel.net for a permanent one.
