@@ -69,6 +69,7 @@ function guide() {
     '- Join a queue voice channel. At 8 players, teams and a private game thread are created.',
     '- `/upload [screenshot] [winner] [mvp]` – Report your game, inside its thread.',
     '- `/stats-upload` – Save your Bed Wars stats. Attach screenshots, or run it empty and paste them.',
+    '- `/stats-upload-delete` – Delete all your uploaded stats.',
     '- `/bedwars [user]` – Show Bed Wars stats by mode.',
     '',
     '**Commands related to Player Stats**',

@@ -126,6 +126,7 @@ function levelPanel(ctx, stats) {
 
   const max = stats.progressMax || 5000;
   const progress = stats.progress;
+  if (progress === undefined && !stats.live) return;
   line(ctx, [['EXP Progress: ', C.grey], [format(progress), C.aqua], ['/', C.grey], [format(max), C.green]], 355, 116, 18);
 
   // [135*] [ten squares] [136*]
@@ -154,7 +155,7 @@ function sidebar(ctx, stats, s) {
     : [[format(stats.tickets), C.aqua], ...(stats.ticketsMax === undefined ? [] : [[`/${format(stats.ticketsMax)}`, C.grey]])];
   const one = (value, color) => (value === undefined ? undefined : [[format(value), color]]);
   const rows = [
-    ['Tokens', one(s.coins, C.darkGreen), C.darkGreen], ['Iron', one(s.iron, C.grey), C.grey], ['Gold', one(s.gold, C.gold), C.gold],
+    [stats.live ? 'Tokens' : 'Coins', one(s.coins, C.darkGreen), C.darkGreen], ['Iron', one(s.iron, C.grey), C.grey], ['Gold', one(s.gold, C.gold), C.gold],
     ['Diamonds', one(s.diamonds, C.aqua), C.aqua], ['Emeralds', one(s.emeralds, C.darkGreen), C.darkGreen],
     ['Slumber Tickets', tickets, C.aqua],
     ['Winstreak', one(s.winstreak, C.green) || (stats.live ? [['Hidden', C.grey]] : undefined), C.green]
@@ -269,19 +270,29 @@ async function statsCard(name, stats, mode) {
   line(ctx, [['Bed', C.red], ['Wars Stats ', C.white], [`(${shown})`, C.grey]], 355, 190, titleSize);
   sidebar(ctx, stats, s);
 
-  const rows = [
-    [['Wins', format(s.wins)], ['Losses', format(s.losses)], ['WLR', ratio(s.wins, s.losses)]],
-    [['Final Kills', format(s.final_kills)], ['Final Deaths', format(s.final_deaths)], ['FKDR', ratio(s.final_kills, s.final_deaths)]],
-    [['Kills', format(s.kills)], ['Deaths', format(s.deaths)], ['KDR', ratio(s.kills, s.deaths)]],
-    [['Beds Broken', format(s.beds_broken)], ['Beds Lost', format(s.beds_lost)], ['BBLR', ratio(s.beds_broken, s.beds_lost)]]
+  const count = (label, key) => [label, format(s[key])];
+  const rate = (label, a, b) => [label, ratio(s[a], s[b])];
+  let rows = [
+    [count('Wins', 'wins'), count('Losses', 'losses'), rate('WLR', 'wins', 'losses')],
+    [count('Final Kills', 'final_kills'), count('Final Deaths', 'final_deaths'), rate('FKDR', 'final_kills', 'final_deaths')],
+    [count('Kills', 'kills'), count('Deaths', 'deaths'), rate('KDR', 'kills', 'deaths')],
+    [count('Beds Broken', 'beds_broken'), count('Beds Lost', 'beds_lost'), rate('BBLR', 'beds_broken', 'beds_lost')]
   ];
-  rows.forEach((row, r) => row.forEach(([label, value], c) => {
-    const x = 14 + c * 275.5;
-    const y = 211 + r * 84;
-    const color = [C.green, C.red, C.gold][c];
-    panel(ctx, x, y, 270, 79);
-    text(ctx, label, x + 135, y + 20, 19, color, 'center');
-    text(ctx, value, x + 135, y + 54, 36, value === 'N/A' ? C.grey : color, 'center');
+  // Uploaded cards list only what the screenshots had. Hypixel cards keep the fixed layout.
+  if (!stats.live) {
+    rows.push([count('Games Played', 'games'), count('Blocks Placed', 'blocks_placed'), count('Blocks Broken', 'blocks_broken')],
+      [count('Blocks Walked', 'blocks_walked'), count('Bow Shots', 'bow_shots'), count('Bow Hits', 'bow_hits')]);
+    rows = rows.map((row) => row.map((tile, c) => [...tile, c]).filter(([, value]) => value !== 'N/A')).filter((row) => row.length);
+  }
+  const h = (330 - (rows.length - 1) * 5) / Math.max(1, rows.length);
+  rows.forEach((row, r) => row.forEach(([label, value, tone = null], c) => {
+    const w = (821 - (row.length - 1) * 5.5) / row.length;
+    const x = 14 + c * (w + 5.5);
+    const y = 211 + r * (h + 5);
+    const color = [C.green, C.red, C.gold][tone ?? c];
+    panel(ctx, x, y, w, h);
+    text(ctx, label, x + w / 2, y + h * 0.27, Math.min(19, h * 0.3), color, 'center');
+    text(ctx, value, x + w / 2, y + h * 0.69, Math.min(36, h * 0.48), value === 'N/A' ? C.grey : color, 'center');
   }));
 
   await footer(ctx);

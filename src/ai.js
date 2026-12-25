@@ -84,8 +84,14 @@ function parseJson(text) {
 
 const configured = () => providers().length > 0;
 
+// Rate limits, server errors and timeouts usually pass after a short wait.
+const temporary = (error) => error.name === 'TimeoutError' || /^HTTP (429|5\d\d)/.test(error.message);
+const RETRY_WAIT = 20000;
+const DEADLINE = 90000;
+
 // Returns the parsed answer, or null when no provider could read the image.
-async function readImage(buffer, prompt) {
+// "useful" rejects an empty answer so one more model is asked.
+async function readImage(buffer, prompt, useful = () => true, skip = []) {
   const available = providers();
   if (!available.length) return null;
   let base64;
@@ -95,16 +101,30 @@ async function readImage(buffer, prompt) {
     console.warn(`Unreadable image: ${error.message}`);
     return null;
   }
-  for (const provider of available) {
-    for (const model of provider.models) {
-      try {
-        return parseJson(await provider.call(model, prompt, base64));
-      } catch (error) {
-        console.warn(`${provider.name} ${model} failed: ${error.message}`);
+  const started = Date.now();
+  let empty = null;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    let retry = false;
+    for (const provider of available) {
+      for (const model of provider.models) {
+        const id = `${provider.name} ${model}`;
+        if (skip.includes(id)) continue;
+        if (Date.now() - started > DEADLINE) return empty;
+        try {
+          const answer = { ...parseJson(await provider.call(model, prompt, base64)), model: id };
+          console.log(`Image read by ${id}`);
+          if (useful(answer) || empty) return answer;
+          empty = answer;
+        } catch (error) {
+          retry ||= temporary(error);
+          console.warn(`${provider.name} ${model} failed: ${error.message}`);
+        }
       }
     }
+    if (empty || !retry || attempt) break;
+    await new Promise((resolve) => setTimeout(resolve, RETRY_WAIT));
   }
-  return null;
+  return empty;
 }
 
 module.exports = { configured, readImage };

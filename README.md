@@ -34,7 +34,7 @@ Every PNG in `assets/emojis` is uploaded as a bot emoji, so they work in any cha
 
 ## Commands
 
-Players: `/register` `/nick` `/removenick` `/toggleprefix` `/update` `/upload` `/stats-upload` `/bedwars` `/info` `/leaderboard` `/games` `/game` `/history` `/queuestats` `/ranks` `/rules` `/guide`
+Players: `/register` `/nick` `/removenick` `/toggleprefix` `/update` `/upload` `/stats-upload` `/stats-upload-delete` `/bedwars` `/info` `/leaderboard` `/games` `/game` `/history` `/queuestats` `/ranks` `/rules` `/guide`
 
 Staff (Manage Server): `/cancelgame` `/voidgame` `/elo set|add|remove` `/rulesadmin add|remove|reset`
 

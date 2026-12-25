@@ -89,9 +89,19 @@ module.exports = [
         const problems = [];
         for (const [index, file] of files.entries()) {
           const n = index + 1;
+          if (files.length > 1) await i.editReply({ content: `Reading image ${n} of ${files.length}...` }).catch(() => {});
           const buffer = await download(file).catch(() => null);
-          const read = buffer && await readStats(buffer);
-          if (!read?.length) {
+          if (!buffer) {
+            problems.push(`Image ${n}: couldn't download it (images only, up to 10 MB).`);
+            continue;
+          }
+          const read = await readStats(buffer);
+          if (!read) {
+            problems.push(`Image ${n}: the reader is busy, upload this one again in a minute.`);
+            continue;
+          }
+          if (read.dropped) problems.push(`Image ${n}: left out ${read.dropped} number(s) that could not be confirmed.`);
+          if (!read.length) {
             problems.push(`Image ${n}: no readable Bed Wars stats.`);
             continue;
           }
@@ -112,6 +122,19 @@ module.exports = [
       } finally {
         busy.delete(i.user.id);
       }
+    }
+  },
+  {
+    data: new SlashCommandBuilder().setName('stats-upload-delete').setDescription('Delete all the Bed Wars stats you uploaded.'),
+    async execute(i) {
+      const player = requirePlayer(i);
+      if (!player) return;
+      // An upload that is still being read would save the stats again.
+      if (busy.has(i.user.id)) return fail(i, 'Your last upload is still being read. Try again when it finishes.');
+      if (!player.bwStats) return fail(i, "You don't have any uploaded stats.");
+      delete player.bwStats;
+      store.save();
+      await i.reply({ content: 'Your uploaded Bed Wars stats were deleted.', flags: EPHEMERAL });
     }
   },
   {
