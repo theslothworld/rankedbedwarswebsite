@@ -11,6 +11,7 @@ const { EPHEMERAL } = require('./util');
 const { handleReaction } = require('./reactionRoles');
 const afk = require('./afk');
 const matches = require('./match');
+require('./web');
 
 if (!token || !clientId || !guildId) {
   console.error('DISCORD_TOKEN, CLIENT_ID and GUILD_ID must be set in .env');
