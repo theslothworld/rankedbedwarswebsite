@@ -1,5 +1,5 @@
 // Fill these in. Empty values stay hidden.
-const INVITE = '';
+const INVITE = 'https://discord.gg/DH4XWvvNyS';
 const SERVER_IP = '';
 
 const $ = (s) => document.querySelector(s);
@@ -15,14 +15,21 @@ const matches = (list) => table(['Game', 'Date', 'Winners', 'Losers', 'MVP'], li
   '#' + g.id, new Date(g.date).toLocaleDateString(), g.teams[g.winner - 1].map(who).join(' '),
   g.teams[2 - g.winner].map(who).join(' '), g.mvp ? who(g.mvp) : '-']));
 
-let data;
+let data = { ...DEFAULTS, players: [], games: [], offline: true };
 const views = {
-  home: () => `<div class="stats">
+  home: () => (data.offline ? '' : `<div class="stats">
       <section><b>${data.players.length}</b>registered players</section>
       <section><b>${data.games.length}</b>recent games</section>
-      <section><b>${data.players[0]?.elo ?? 0}</b>highest ELO</section></div>
-    <section><h2>How to play</h2><ul><li>Join the Discord and use <b>/register</b> with your Minecraft name.</li><li>Join a queue voice channel and wait for teams.</li><li>Play the match, then post the win screenshot to earn ELO.</li></ul></section>
-    <h2>Top players</h2>${board(data.players.slice(0, 5), data.players)}<h2>Latest games</h2>${matches(data.games.slice(0, 5))}`,
+      <section><b>${data.players[0]?.elo ?? 0}</b>highest ELO</section></div>`) +
+    `<div class="stats steps">
+      <section><h2>Register</h2><p>Join the Discord and run <b>/register</b> with your Minecraft name.</p></section>
+      <section><h2>Queue</h2><p>Join a queue voice channel and wait for your team.</p></section>
+      <section><h2>Climb</h2><p>Win, post the screenshot and collect your ELO.</p></section></div>
+    <section><h2>Questions</h2>
+      <details><summary>How is ELO worked out?</summary><p>Each rank has its own win, loss and MVP values. See <a href="#ranks">Ranks</a>.</p></details>
+      <details><summary>What items can I use?</summary><p>Check the season <a href="#rules">Rules</a>.</p></details>
+      <details><summary>A result is wrong. What now?</summary><p>Message staff with the game number and your screenshot.</p></details></section>` +
+    (data.offline ? '' : `<h2>Top players</h2>${board(data.players.slice(0, 5), data.players)}<h2>Latest games</h2>${matches(data.games.slice(0, 5))}`),
   leaderboard: () => board(data.players.slice(0, 100), data.players),
   player: (name) => {
     const p = data.players.find((x) => x.name.toLowerCase() === name.toLowerCase());
@@ -54,7 +61,9 @@ function show() {
   for (const a of document.querySelectorAll('nav a')) a.toggleAttribute('aria-current', a.hash === '#' + id);
   for (const key of ['privacy', 'terms']) $('#' + key).hidden = key !== id;
   $('.banner').hidden = id !== 'home';
-  $('#view').innerHTML = !views[id] ? '' : data ? views[id](decodeURIComponent(arg)) : '<section><p>Loading…</p></section>';
+  $('main').className = id;
+  const waiting = data.offline && ['leaderboard', 'player', 'games'].includes(id);
+  $('#view').innerHTML = !views[id] ? '' : waiting ? '<section><p>Live stats are not connected yet. Check back soon.</p></section>' : views[id](decodeURIComponent(arg));
   $('#search')?.addEventListener('change', (e) => { location.hash = 'player/' + encodeURIComponent(e.target.value.trim()); });
   scrollTo(0, 0);
 }
@@ -64,5 +73,8 @@ if (SERVER_IP) { $('#ip').textContent = 'Server IP: ' + SERVER_IP; $('#ip').hidd
 for (const p of document.querySelectorAll('.contact')) p.textContent = 'Questions or requests: message a staff member in our Discord server.';
 addEventListener('hashchange', show);
 show();
-fetch('api/data').then((r) => r.json()).then((d) => { data = d; show(); })
-  .catch(() => { $('#view').innerHTML = '<section><p>Stats could not load. Refresh the page in a moment.</p></section>'; });
+fetch('api/data').then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
+  .then((d) => { data = d; show(); }).catch(() => {});
+fetch('https://discord.com/api/v10/invites/DH4XWvvNyS?with_counts=true').then((r) => r.json())
+  .then((d) => { if (d.approximate_member_count) $('#members').textContent = `${d.approximate_member_count} members, ${d.approximate_presence_count} online`; })
+  .catch(() => {});

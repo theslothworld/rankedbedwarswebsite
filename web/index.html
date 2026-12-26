@@ -6,7 +6,7 @@
 <title>Ranked Bedwars</title>
 <meta name="description" content="Leaderboard, stats, ranks and rules for the Ranked Bedwars Discord server and bot.">
 <meta property="og:image" content="assets/banner.jpg">
-<link rel="icon" href="assets/icon.png">
+<link rel="icon" href="assets/favicon.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..900&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -20,7 +20,13 @@
   <h1 id="title">Ranked Bedwars</h1>
   <p class="lead" id="lead"></p>
   <p class="pill" id="ip" hidden></p>
-  <img class="banner" src="assets/banner.jpg" alt="Ranked Bedwars">
+  <div class="banner">
+    <img src="assets/logo.png" alt="">
+    <h2>Ranked <span>Bedwars</span></h2>
+    <p>Balanced ranked matches, ELO and a live leaderboard.</p>
+    <a class="btn blue" href="https://discord.gg/DH4XWvvNyS">Join our Discord</a>
+    <p id="members"></p>
+  </div>
 
   <div class="doc" id="view"></div>
   <div class="doc" id="privacy" hidden>
@@ -37,7 +43,7 @@
       <li><b>Discord</b> runs the server and the bot. <b>Railway</b> hosts the bot and its data.</li>
       <li><b>Mojang, Hypixel and mc-heads.net</b> receive Minecraft usernames or IDs to look up accounts, stats and skins.</li>
       <li><b>Google Gemini, Groq or OpenRouter</b> may receive screenshots, and the player names in a match, to read them automatically. Their own privacy terms apply, so don't include private information in a screenshot.</li>
-      <li>This website loads fonts from <b>Google Fonts</b> and player heads from <b>mc-heads.net</b>. It sets no cookies and has no analytics.</li>
+      <li>This website loads fonts from <b>Google Fonts</b> and player heads from <b>mc-heads.net</b>. The home page asks <b>Discord</b> for the server’s member count. It sets no cookies and has no analytics.</li>
     </ul><p>We don't sell your data or use it for advertising.</p></section>
     <section><h2>Who can see it</h2><p>Your Minecraft name, ELO, stats, match history and uploaded stats can be viewed by other members through bot commands, and your Minecraft name, ELO, record and match history are public on this website. Staff can view and correct records.</p></section>
     <section><h2>How long we keep it</h2><p>Player records stay while you are registered. Past match results may remain afterwards so that other players' histories stay accurate. The bot keeps the latest 200 proof screenshots, the latest 1,000 screenshot fingerprints and the latest 14 database backups.</p></section>
@@ -65,6 +71,7 @@
   </div>
   <footer>© 2026 Ranked Bedwars</footer>
 </main>
+<script src="defaults.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
