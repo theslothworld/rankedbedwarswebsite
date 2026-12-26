@@ -1,77 +1,185 @@
 <!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ranked Bedwars</title>
-<meta name="description" content="Leaderboard, stats, ranks and rules for the Ranked Bedwars Discord server and bot.">
-<meta property="og:image" content="assets/banner.jpg">
-<link rel="icon" href="assets/favicon.png">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..900&display=swap">
-<link rel="stylesheet" href="style.css">
-</head>
-<body>
-<header>
-  <a class="brand" href="#home"><img src="assets/logo.png" alt="">Ranked<br>Bedwars</a>
-  <nav><a href="#home">Home</a><a href="#leaderboard">Leaderboard</a><a href="#player">Player stats</a><a href="#games">Game results</a><a href="#ranks">Ranks</a><a href="#rules">Rules</a><a href="#privacy">Privacy</a><a href="#terms">Terms</a></nav>
-  <a class="btn" id="discord" hidden>Join our Discord</a>
-</header>
-<main>
-  <h1 id="title">Ranked Bedwars</h1>
-  <p class="lead" id="lead"></p>
-  <p class="pill" id="ip" hidden></p>
-  <div class="banner">
-    <img src="assets/logo.png" alt="">
-    <h2>Ranked <span>Bedwars</span></h2>
-    <p>Balanced ranked matches, ELO and a live leaderboard.</p>
-    <a class="btn blue" href="https://discord.gg/DH4XWvvNyS">Join our Discord</a>
-    <p id="members"></p>
-  </div>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Ranked Bedwars</title>
+    <meta
+      name="description"
+      content="Leaderboard, stats, ranks and rules for the Ranked Bedwars Discord server and bot."
+    />
+    <meta property="og:image" content="assets/banner.jpg" />
+    <link rel="icon" href="assets/favicon.png" />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..900&display=swap"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header>
+      <a class="brand" href="#home"><img src="assets/logo.png" alt="" />Ranked<br />Bedwars</a>
+      <nav>
+        <a href="#home">Home</a><a href="#leaderboard">Leaderboard</a
+        ><a href="#player">Player stats</a><a href="#games">Game results</a
+        ><a href="#ranks">Ranks</a><a href="#rules">Rules</a><a href="#privacy">Privacy</a
+        ><a href="#terms">Terms</a>
+      </nav>
+      <a class="btn" id="discord" hidden>Join our Discord</a>
+    </header>
+    <main>
+      <h1 id="title">Ranked Bedwars</h1>
+      <p class="lead" id="lead"></p>
+      <p class="pill" id="ip" hidden></p>
+      <div class="banner">
+        <img src="assets/logo.png" alt="" />
+        <h2>Ranked <span>Bedwars</span></h2>
+        <p>Balanced ranked matches, ELO and a live leaderboard.</p>
+        <a class="btn blue" href="https://discord.gg/DH4XWvvNyS">Join our Discord</a>
+        <p id="members"></p>
+      </div>
 
-  <div class="doc" id="view"></div>
-  <div class="doc" id="privacy" hidden>
-    <p>Last updated 26 December 2026</p>
-    <section><h2>What we store</h2><ul>
-      <li><b>Your account link:</b> Discord user ID, Minecraft username, registration date and nickname settings.</li>
-      <li><b>Ranked record:</b> ELO, wins, losses, MVPs, games played, teams and results, and ELO changes, including staff adjustments and their reasons.</li>
-      <li><b>Uploads:</b> Bed Wars stats read from screenshots you upload, result screenshots kept as proof, and a fingerprint of each to stop reuse.</li>
-    </ul></section>
-    <section><h2>What the bot sees</h2>
-      <p>The bot can read messages so it can pick up screenshots in game threads. It also notices messages, typing, reactions and voice activity to spot idle players. It does not keep a log of your chat.</p>
-      <p>It never asks for your password, email address or payment details.</p></section>
-    <section><h2>Services that receive data</h2><ul>
-      <li><b>Discord</b> runs the server and the bot. <b>Railway</b> hosts the bot and its data.</li>
-      <li><b>Mojang, Hypixel and mc-heads.net</b> receive Minecraft usernames or IDs to look up accounts, stats and skins.</li>
-      <li><b>Google Gemini, Groq or OpenRouter</b> may receive screenshots, and the player names in a match, to read them automatically. Their own privacy terms apply, so don't include private information in a screenshot.</li>
-      <li>This website loads fonts from <b>Google Fonts</b> and player heads from <b>mc-heads.net</b>. The home page asks <b>Discord</b> for the server’s member count. It sets no cookies and has no analytics.</li>
-    </ul><p>We don't sell your data or use it for advertising.</p></section>
-    <section><h2>Who can see it</h2><p>Your Minecraft name, ELO, stats, match history and uploaded stats can be viewed by other members through bot commands, and your Minecraft name, ELO, record and match history are public on this website. Staff can view and correct records.</p></section>
-    <section><h2>How long we keep it</h2><p>Player records stay while you are registered. Past match results may remain afterwards so that other players' histories stay accurate. The bot keeps the latest 200 proof screenshots, the latest 1,000 screenshot fingerprints and the latest 14 database backups.</p></section>
-    <section><h2>Your choices</h2><ul>
-      <li>Run <b>/stats-upload-delete</b> to delete the Bed Wars stats you uploaded.</li>
-      <li>Ask staff to unregister you, correct a mistake, send you a copy of your data or delete what is left of it.</li>
-    </ul><p class="contact"></p></section>
-  </div>
+      <div class="doc" id="view"></div>
+      <div class="doc" id="privacy" hidden>
+        <p>Last updated 26 December 2026</p>
+        <section>
+          <h2>What we store</h2>
+          <ul>
+            <li>
+              <b>Your account link:</b> Discord user ID, Minecraft username, registration date and
+              nickname settings.
+            </li>
+            <li>
+              <b>Ranked record:</b> ELO, wins, losses, MVPs, games played, teams and results, and
+              ELO changes, including staff adjustments and their reasons.
+            </li>
+            <li>
+              <b>Uploads:</b> Bed Wars stats read from screenshots you upload, result screenshots
+              kept as proof, and a fingerprint of each to stop reuse.
+            </li>
+          </ul>
+        </section>
+        <section>
+          <h2>What the bot sees</h2>
+          <p>
+            The bot can read messages so it can pick up screenshots in game threads. It also notices
+            messages, typing, reactions and voice activity to spot idle players. It does not keep a
+            log of your chat.
+          </p>
+          <p>It never asks for your password, email address or payment details.</p>
+        </section>
+        <section>
+          <h2>Services that receive data</h2>
+          <ul>
+            <li>
+              <b>Discord</b> runs the server and the bot. <b>Railway</b> hosts the bot and its data.
+            </li>
+            <li>
+              <b>Mojang, Hypixel and mc-heads.net</b> receive Minecraft usernames or IDs to look up
+              accounts, stats and skins.
+            </li>
+            <li>
+              <b>Google Gemini, Groq or OpenRouter</b> may receive screenshots, and the player names
+              in a match, to read them automatically. Their own privacy terms apply, so don't
+              include private information in a screenshot.
+            </li>
+            <li>
+              This website loads fonts from <b>Google Fonts</b> and player heads from
+              <b>mc-heads.net</b>. The home page asks <b>Discord</b> for the server’s member count.
+              It sets no cookies and has no analytics.
+            </li>
+          </ul>
+          <p>We don't sell your data or use it for advertising.</p>
+        </section>
+        <section>
+          <h2>Who can see it</h2>
+          <p>
+            Your Minecraft name, ELO, stats, match history and uploaded stats can be viewed by other
+            members through bot commands, and your Minecraft name, ELO, record and match history are
+            public on this website. Staff can view and correct records.
+          </p>
+        </section>
+        <section>
+          <h2>How long we keep it</h2>
+          <p>
+            Player records stay while you are registered. Past match results may remain afterwards
+            so that other players' histories stay accurate. The bot keeps the latest 200 proof
+            screenshots, the latest 1,000 screenshot fingerprints and the latest 14 database
+            backups.
+          </p>
+        </section>
+        <section>
+          <h2>Your choices</h2>
+          <ul>
+            <li>Run <b>/stats-upload-delete</b> to delete the Bed Wars stats you uploaded.</li>
+            <li>
+              Ask staff to unregister you, correct a mistake, send you a copy of your data or delete
+              what is left of it.
+            </li>
+          </ul>
+          <p class="contact"></p>
+        </section>
+      </div>
 
-  <div class="doc" id="terms" hidden>
-    <p>Last updated 26 December 2026</p>
-    <section><h2>Using the service</h2><p>By registering or playing you accept these terms. You must follow Discord's Terms of Service and Community Guidelines, Minecraft's usage rules and the rules of the server you play on. You must be at least 13, or older if your country requires it.</p></section>
-    <section><h2>Your account</h2><p>Register only a Minecraft account that is yours. One person, one ranked account. Don't share it, play on someone else's, or use an alt to get around a penalty.</p></section>
-    <section><h2>Fair play</h2><ul>
-      <li>No cheats, unfair client modifications or exploits.</li>
-      <li>No boosting, win trading, throwing or dodging games to move ELO.</li>
-      <li>No edited, old or borrowed screenshots.</li>
-      <li>No harassment, hate speech or threats.</li>
-      <li>Follow the current season rules, shown by <b>/rules</b>.</li>
-    </ul></section>
-    <section><h2>ELO and results</h2><p>ELO, ranks and roles have no cash value and can't be sold or transferred. Automatic screenshot reading can be wrong. Staff may void games, correct ELO or reset it between seasons.</p></section>
-    <section><h2>Penalties and appeals</h2><p>Staff may warn, remove ELO, void results, unregister or ban accounts that break these terms. To appeal, contact staff with the game number and any proof.</p></section>
-    <section><h2>Availability and changes</h2><p>The service is provided as it is. It may be down, change or stop, and data can be lost. As far as the law allows, we aren't liable for that. If these terms or the Privacy Policy change, the date above changes too.</p>
-      <p>This project is not affiliated with or endorsed by Mojang, Microsoft, Hypixel or Discord.</p><p class="contact"></p></section>
-  </div>
-  <footer>© 2026 Ranked Bedwars</footer>
-</main>
-<script src="defaults.js"></script>
-<script src="app.js"></script>
-</body>
+      <div class="doc" id="terms" hidden>
+        <p>Last updated 26 December 2026</p>
+        <section>
+          <h2>Using the service</h2>
+          <p>
+            By registering or playing you accept these terms. You must follow Discord's Terms of
+            Service and Community Guidelines, Minecraft's usage rules and the rules of the server
+            you play on. You must be at least 13, or older if your country requires it.
+          </p>
+        </section>
+        <section>
+          <h2>Your account</h2>
+          <p>
+            Register only a Minecraft account that is yours. One person, one ranked account. Don't
+            share it, play on someone else's, or use an alt to get around a penalty.
+          </p>
+        </section>
+        <section>
+          <h2>Fair play</h2>
+          <ul>
+            <li>No cheats, unfair client modifications or exploits.</li>
+            <li>No boosting, win trading, throwing or dodging games to move ELO.</li>
+            <li>No edited, old or borrowed screenshots.</li>
+            <li>No harassment, hate speech or threats.</li>
+            <li>Follow the current season rules, shown by <b>/rules</b>.</li>
+          </ul>
+        </section>
+        <section>
+          <h2>ELO and results</h2>
+          <p>
+            ELO, ranks and roles have no cash value and can't be sold or transferred. Automatic
+            screenshot reading can be wrong. Staff may void games, correct ELO or reset it between
+            seasons.
+          </p>
+        </section>
+        <section>
+          <h2>Penalties and appeals</h2>
+          <p>
+            Staff may warn, remove ELO, void results, unregister or ban accounts that break these
+            terms. To appeal, contact staff with the game number and any proof.
+          </p>
+        </section>
+        <section>
+          <h2>Availability and changes</h2>
+          <p>
+            The service is provided as it is. It may be down, change or stop, and data can be lost.
+            As far as the law allows, we aren't liable for that. If these terms or the Privacy
+            Policy change, the date above changes too.
+          </p>
+          <p>
+            This project is not affiliated with or endorsed by Mojang, Microsoft, Hypixel or
+            Discord.
+          </p>
+          <p class="contact"></p>
+        </section>
+      </div>
+      <footer>© 2026 Ranked Bedwars</footer>
+    </main>
+    <script src="defaults.js"></script>
+    <script src="app.js"></script>
+  </body>
 </html>
